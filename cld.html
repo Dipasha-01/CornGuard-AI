@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CornGuard AI | Leaf Disease Detection</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #1d9b62;
+      --primary-dark: #087944;
+      --primary-light: #e9f8f0;
+      --dark: #14231c;
+      --text: #53635a;
+      --muted: #8a9991;
+      --background: #f5faf7;
+      --white: #ffffff;
+      --border: #dcebe2;
+      --danger: #d95050;
+      --shadow: 0 20px 60px rgba(23, 89, 57, 0.10);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "DM Sans", sans-serif;
+      color: var(--dark);
+      background:
+        radial-gradient(circle at top right, rgba(45, 178, 111, 0.12), transparent 28%),
+        var(--background);
+      min-height: 100vh;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 52px;
+      padding-left: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #56c985);
+      color: white;
+      font-size: 22px;
+      box-shadow: 0 8px 18px rgba(29, 155, 98, 0.25);
+    }
+
+    .brand h2 {
+      font-family: "Manrope", sans-serif;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .nav-title {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      padding: 0 14px;
+      margin-bottom: 12px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: grid;
+      gap: 7px;
+    }
+
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: 0.25s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--primary-dark);
+      background: var(--primary-light);
+    }
+
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 17px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      background: linear-gradient(145deg, #eaf9f0, #f8fffb);
+      border: 1px solid #d8f0e2;
+      padding: 18px;
+      border-radius: 18px;
+    }
+
+    .sidebar-bottom strong {
+      font-family: "Manrope", sans-serif;
+      font-size: 14px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-bottom p {
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 15px;
+    }
+
+    .help-button {
+      border: none;
+      background: var(--primary);
+      color: white;
+      border-radius: 9px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Main */
+    .main-content {
+      margin-left: 260px;
+      width: calc(100% - 260px);
+      padding: 30px 45px 50px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 45px;
+    }
+
+    .topbar-text p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .topbar h1 {
+      font-family: "Manrope", sans-serif;
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: -1.3px;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .notification {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      font-size: 17px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: linear-gradient(135deg, #164a31, #31aa6c);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.9fr);
+      gap: 26px;
+      max-width: 1280px;
+      margin: auto;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .upload-card {
+      padding: 32px;
+    }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 25px;
+    }
+
+    .section-heading h2 {
+      font-family: "Manrope", sans-serif;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      margin-bottom: 7px;
+    }
+
+    .section-heading p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-pill {
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 7px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .upload-area {
+      min-height: 360px;
+      border: 2px dashed #b6ddc7;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #fbfffc, #f1fbf5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      transition: 0.25s ease;
+      overflow: hidden;
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+      border-color: var(--primary);
+      background: #edfbf2;
+      transform: translateY(-2px);
+    }
+
+    .upload-content {
+      max-width: 390px;
+    }
+
+    .upload-icon {
+      width: 76px;
+      height: 76px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 20px;
+      border-radius: 22px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 36px;
+    }
+
+    .upload-content h3 {
+      font-family: "Manrope", sans-serif;
+      font-size: 18px;
+      margin-bottom: 9px;
+    }
+
+    .upload-content p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .browse-button,
+    .predict-button {
+      border: none;
+      border-radius: 11px;
+      background: var(--primary);
+      color: white;
+      padding: 13px 21px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .browse-button:hover,
+    .predict-button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .file-note {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 14px;
+    }
+
+    #fileInput {
+      display: none;
+    }
+
+    #previewImage {
+      display: none;
+      width: 100%;
+      height: 100%;
+      max-height: 345px;
+      object-fit: contain;
+      border-radius: 14px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 22px;
+      gap: 15px;
+    }
+
+    .selected-file {
+      color: var(--text);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .predict-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Results */
+    .result-card {
+      padding: 30px;
+      min-height: 100%;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .result-header h2 {
+      font-family: "Manrope", sans-serif;
+      font-size: 20px;
+    }
+
+    .result-header span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .empty-result {
+      min-height: 340px;
+      border-radius: 18px;
+      background: #f8fcf9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .empty-result .empty-icon {
+      width: 65px;
+      height: 65px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #e8f6ed;
+      font-size: 29px;
+      margin-bottom: 17px;
+    }
+
+    .empty-result h3 {
+      font-family: "Manrope", sans-serif;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .empty-result p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      max-width: 260px;
+    }
+
+    .result-content {
+      display: none;
+    }
+
+    .prediction-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--danger);
+      background: #fff0f0;
+      padding: 8px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    .prediction-status.healthy {
+      color: var(--primary-dark);
+      background: var(--primary-light);
+    }
+
+    .prediction-title {
+      font-family: "Manrope", sans-serif;
+      font-size: 26px;
+      letter-spacing: -1px;
+      margin-bottom: 7px;
+    }
+
+    .prediction-description {
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 25px;
+    }
+
+    .confidence-box {
+      background: #f7fbf8;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+
+    .confidence-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .confidence-label span:last-child {
+      color: var(--primary-dark);
+    }
+
+    .progress {
+      height: 8px;
+      background: #dfeee5;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #6bd294);
+      border-radius: inherit;
+      transition: width 1s ease;
+    }
+
+    .recommendation {
+      border-left: 3px solid var(--primary);
+      background: #f5fbf7;
+      padding: 15px;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .recommendation strong {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .recommendation p {
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 80px 10px;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      margin: auto auto 15px;
+      border: 4px solid #d8eee0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .info-strip {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 2px;
+    }
+
+    .info-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: white;
+      border: 1px solid var(--border);
+      padding: 17px;
+      border-radius: 17px;
+    }
+
+    .info-box-icon {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      background: var(--primary-light);
+      font-size: 18px;
+    }
+
+    .info-box strong {
+      display: block;
+      font-family: "Manrope", sans-serif;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .info-box span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    @media (max-width: 1050px) {
+      .sidebar {
+        width: 220px;
+      }
+
+      .main-content {
+        margin-left: 220px;
+        width: calc(100% - 220px);
+        padding: 28px;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .info-strip {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        width: 100%;
+        margin-left: 0;
+        padding: 22px 16px 35px;
+      }
+
+      .topbar {
+        margin-bottom: 30px;
+      }
+
+      .profile .notification {
+        display: none;
+      }
+
+      .upload-card,
+      .result-card {
+        padding: 22px;
+      }
+
+      .section-heading {
+        gap: 12px;
+      }
+
+      .status-pill {
+        display: none;
+      }
+
+      .upload-area {
+        min-height: 300px;
+      }
+
+      .info-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .predict-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">🌽</div>
+        <div>
+          <h2>CornGuard</h2>
+          <span>AI Agriculture</span>
+        </div>
+      </div>
+
+      <div class="nav-title">Workspace</div>
+
+      <ul class="nav-links">
+        <li>
+          <a href="#" class="active">
+            <span class="nav-icon">⌂</span>
+            Dashboard
+          </a>
+        </li>
+        
+
+      </ul>
+
+      <div class="sidebar-bottom">
+        <strong>Need assistance?</strong>
+        <p>Learn how to capture high-quality leaf images for better predictions.</p>
+        <button class="help-button">View Guide</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-text">
+          <h1>Leaf Disease Scanner</h1>
+          <p>Identify corn leaf diseases with AI-powered analysis.</p>
+        </div>
+
+        <div class="profile">
+          <button class="notification">♧</button>
+          <div class="avatar">AG</div>
+        </div>
+      </header>
+
+      <section class="dashboard-grid">
+
+        <div class="card upload-card">
+          <div class="section-heading">
+            <div>
+              <h2>Upload leaf image</h2>
+              <p>Use a clear image of the affected corn leaf.</p>
+            </div>
+            <span class="status-pill">● AI Ready</span>
+          </div>
+
+          <div class="upload-area" id="uploadArea">
+            <div class="upload-content" id="uploadContent">
+              <div class="upload-icon">↥</div>
+              <h3>Drop your image here</h3>
+              <p>
+                Drag and drop your corn leaf image or browse files
+                from your device.
+              </p>
+
+              <button class="browse-button" type="button" id="browseButton">
+                Browse Image
+              </button>
+
+              <span class="file-note">JPG, JPEG or PNG · Maximum 10 MB</span>
+            </div>
+
+            <img id="previewImage" alt="Selected corn leaf preview" />
+          </div>
+
+          <div class="actions">
+            <div class="selected-file" id="selectedFile">
+              No image selected
+            </div>
+
+            <button class="predict-button" id="predictButton" disabled>
+              Analyze Leaf →
+            </button>
+          </div>
+
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg" />
+        </div>
+
+        <div class="card result-card">
+          <div class="result-header">
+            <h2>Analysis result</h2>
+            <span id="resultTime">Awaiting scan</span>
+          </div>
+
+          <div class="empty-result" id="emptyResult">
+            <div class="empty-icon">✦</div>
+            <h3>Your result will appear here</h3>
+            <p>Upload an image and start the analysis to view disease predictions.</p>
+          </div>
+
+          <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <strong>Analyzing leaf image...</strong>
+            <p style="color: #8a9991; font-size: 12px; margin-top: 7px;">
+              Our AI model is examining the visual patterns.
+            </p>
+          </div>
+
+          <div class="result-content" id="resultContent">
+            <div class="prediction-status" id="predictionStatus">
+              <span>●</span>
+              <span id="statusText">Disease detected</span>
+            </div>
+
+            <h3 class="prediction-title" id="predictionTitle">
+              Common Rust
+            </h3>
+
+            <p class="prediction-description" id="predictionDescription">
+              Orange-brown pustules are visible on the leaf surface. Early
+              treatment can help reduce crop damage.
+            </p>
+
+            <div class="confidence-box">
+              <div class="confidence-label">
+                <span>Prediction confidence</span>
+                <span id="confidenceText">94.6%</span>
+              </div>
+
+              <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+              </div>
+            </div>
+
+            <div class="recommendation">
+              <strong>Recommended action</strong>
+              <p id="recommendationText">
+                Remove severely affected leaves and consult an agricultural
+                specialist about an appropriate fungicide treatment.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-strip">
+          <div class="info-box">
+            <div class="info-box-icon">⌁</div>
+            <div>
+              <strong>Fast analysis</strong>
+              <span>Results in a few seconds</span>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <div class="info-box-icon">◈</div>
+            <div>
+              <strong>AI-powered</strong>
+              <span>Trained on corn leaf images</span>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <div class="info-box-icon">✓</div>
+            <div>
+              <strong>Simple workflow</strong>
+              <span>Upload, scan and understand</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const browseButton = document.getElementById("browseButton");
+    const uploadArea = document.getElementById("uploadArea");
+    const uploadContent = document.getElementById("uploadContent");
+    const previewImage = document.getElementById("previewImage");
+    const selectedFile = document.getElementById("selectedFile");
+    const predictButton = document.getElementById("predictButton");
+
+    const emptyResult = document.getElementById("emptyResult");
+    const loading = document.getElementById("loading");
+    const resultContent = document.getElementById("resultContent");
+    const resultTime = document.getElementById("resultTime");
+
+    let selectedImage = null;
+
+    browseButton.addEventListener("click", function (event) {
+      event.stopPropagation();
+      fileInput.click();
+    });
+
+    uploadArea.addEventListener("click", function () {
+      if (!selectedImage) {
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener("change", function (event) {
+      const file = event.target.files[0];
+      handleFile(file);
+    });
+
+    uploadArea.addEventListener("dragover", function (event) {
+      event.preventDefault();
+      uploadArea.classList.add("dragover");
+    });
+
+    uploadArea.addEventListener("dragleave", function () {
+      uploadArea.classList.remove("dragover");
+    });
+
+    uploadArea.addEventListener("drop", function (event) {
+      event.preventDefault();
+      uploadArea.classList.remove("dragover");
+
+      const file = event.dataTransfer.files[0];
+      handleFile(file);
+    });
+
+    function handleFile(file) {
+      if (!file) return;
+
+      const validTypes = ["image/jpeg", "image/jpg", "image/png"];
+
+      if (!validTypes.includes(file.type)) {
+        alert("Please upload a JPG, JPEG, or PNG image.");
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        alert("Image size must be less than 10 MB.");
+        return;
+      }
+
+      selectedImage = file;
+      selectedFile.textContent = file.name;
+      predictButton.disabled = false;
+
+      const imageURL = URL.createObjectURL(file);
+      previewImage.src = imageURL;
+      previewImage.style.display = "block";
+      uploadContent.style.display = "none";
+
+      resetResult();
+    }
+
+    
+predictButton.addEventListener("click", async function () {
+  if (!selectedImage) return;
+
+  emptyResult.style.display = "none";
+  resultContent.style.display = "none";
+  loading.style.display = "block";
+  predictButton.disabled = true;
+
+  try {
+    const formData = new FormData();
+    formData.append("file", selectedImage);
+
+    const response = await fetch("http://127.0.0.1:8000/predict", {
+      method: "POST",
+      body: formData
+    });
+
+    if (!response.ok) {
+      throw new Error("Prediction failed. Please try again.");
+    }
+
+    const data = await response.json();
+
+    displayResult(
+      data.disease,
+      data.confidence,
+      data.description,
+      data.recommendation
+    );
+
+    // Show the model's Grad-CAM visualization.
+    if (data.gradcam) {
+      let gradcamImage = document.getElementById("gradcamImage");
+
+      if (!gradcamImage) {
+        gradcamImage = document.createElement("img");
+        gradcamImage.id = "gradcamImage";
+        gradcamImage.alt = "Grad-CAM heatmap showing image regions influencing the prediction";
+        gradcamImage.style.cssText =
+          "display:block;width:100%;max-width:400px;margin:16px auto;border-radius:12px;";
+
+        resultContent.appendChild(gradcamImage);
+      }
+
+      gradcamImage.src = data.gradcam;
+      gradcamImage.style.display = "block";
+    }
+
+    console.log("Prediction response:", data);
+
+  } catch (error) {
+    console.error("Prediction error:", error);
+    loading.style.display = "none";
+    emptyResult.style.display = "block";
+    alert("Could not analyze the image. Make sure the backend is running.");
+  } finally {
+    predictButton.disabled = false;
+  }
+});
+
+    function displayResult(disease, confidence, description, recommendation) {
+      loading.style.display = "none";
+      resultContent.style.display = "block";
+      predictButton.disabled = false;
+
+      const status = document.getElementById("predictionStatus");
+      const statusText = document.getElementById("statusText");
+      const title = document.getElementById("predictionTitle");
+      const descriptionText = document.getElementById("predictionDescription");
+      const recommendationText = document.getElementById("recommendationText");
+      const confidenceText = document.getElementById("confidenceText");
+      const progressBar = document.getElementById("progressBar");
+
+      title.textContent = disease;
+      descriptionText.textContent = description;
+      recommendationText.textContent = recommendation;
+      confidenceText.textContent = confidence.toFixed(1) + "%";
+      progressBar.style.width = confidence + "%";
+
+      if (disease.toLowerCase().includes("healthy")) {
+        status.classList.add("healthy");
+        statusText.textContent = "Healthy leaf";
+      } else {
+        status.classList.remove("healthy");
+        statusText.textContent = "Disease detected";
+      }
+
+      resultTime.textContent = "Just now";
+    }
+
+    function resetResult() {
+      emptyResult.style.display = "flex";
+      loading.style.display = "none";
+      resultContent.style.display = "none";
+      resultTime.textContent = "Awaiting scan";
+    }
+  </script>
+</body>
+</html>
